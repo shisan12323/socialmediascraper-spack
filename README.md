@@ -19,3 +19,10 @@ The workflow in this repository is a complete public reproduction using `workflo
 ## npm12 compatibility maintenance in progress
 
 The initial recipe SHA57e8de47 and run47039153043 above remain historical evidence with npm10.9.9. npm12.2.2 no longer reads npm-shrinkwrap.json by that name, so the current candidate also copies its original immutable bytes to package-lock.json and verifies equality after ci; no dependency lock is regenerated. An explicit npm10.9.9/npm12.2.2 external-runtime matrix is being run before updating the existing official PR. Do not infer completion of that new matrix from the historical run. The same one-package PR8102 remains pending.
+
+
+## npm10/npm12 compatibility verified (2026-12-03)
+
+[Actual two-job run](https://github.com/shisan12323/socialmediascraper-spack/actions/runs/47053049175), exact tested source396a6201c48a879cd3364d3bcbfac81ff98b07b4, Ubuntu24.04x64/Node22.23.5: npm10.9.9 and12.2.2 both passed native style/audit, actual spec/install,13 original source hashes,8 dependency versions/license texts,18 stdio assertions, native Spack test and actual uninstall. Same18 cases repeated, not36 distinct cases. Both produced exact recipe SHA256 dd47538a794962ba45c332864801d9ec076ee4141ca2bd0fe9ef55a07d11b128, now stored here.
+
+The verified original shrinkwrap is retained and copied byte-identically to package-lock.json for npm12; equality is checked after ci, without lock regeneration/dependency downgrade. [Original PR8102](https://github.com/spack/spack-packages/pull/8102) was updated in place, still pending review/unmerged, not registry availability. Original npm10 success and first failed run remain historical evidence. External runtimes only/Linuxx64; no other architecture/source-built Node/GUI/OAuth/provider/model/paid requests.
