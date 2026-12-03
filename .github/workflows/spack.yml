@@ -10,7 +10,7 @@ jobs:
     env:
       SPACK_USER_CONFIG_PATH: ${{ github.workspace }}/.spack-config
       SPACK_USER_CACHE_PATH: ${{ github.workspace }}/.spack-cache
-      SPACK_DISABLE_LOCAL_CONFIG: "true"
+      SPACK_SYSTEM_CONFIG_PATH: ${{ github.workspace }}/.spack-system-config
       SOCIALMEDIASCRAPER_ENABLE_PAID_REQUESTS: "false"
       SOCIALMEDIASCRAPER_PROCESS_BUDGET_USD: "0"
     steps:
@@ -30,7 +30,7 @@ jobs:
           git -C "$RUNNER_TEMP/spack-packages" checkout --quiet --detach c776db64e76a40f73c60f8de957c301c595e1d15
           echo "$RUNNER_TEMP/spack/bin" >> "$GITHUB_PATH"
           mkdir -p .spack-config
-          printf 'repos:\n  builtin:\n    path: %s/repos/spack_repo/builtin\n' "$RUNNER_TEMP/spack-packages" > .spack-config/repos.yaml
+          printf 'repos:\n  builtin: %s/repos/spack_repo/builtin\n' "$RUNNER_TEMP/spack-packages" > .spack-config/repos.yaml
           node --version
           npm --version
           python3 --version
@@ -49,6 +49,8 @@ jobs:
           git diff --check
           spack --version
           spack repo list
+          spack repo list --json > "$RUNNER_TEMP/loaded-repos.json"
+          python3 -c 'import json,os; r=json.load(open(os.environ["RUNNER_TEMP"]+"/loaded-repos.json")); assert any(x["path"] == os.environ["RUNNER_TEMP"]+"/spack-packages/repos/spack_repo/builtin" and x["status"] == "installed" for x in r),r'
           spack audit packages socialmediascraper-mcp
           echo SPACK_NATIVE_STYLE_AND_AUDIT_OK
       - name: Discover real external runtime and install with Spack
