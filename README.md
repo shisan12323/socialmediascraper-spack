@@ -15,3 +15,7 @@ Completed cloud validation used standard public Ubuntu 24.04 x86_64, Spack core 
 ## Reproduce or review
 
 The workflow in this repository is a complete public reproduction using `workflow_dispatch`. Fork it and run **Actual Spack installation and test** on the standard Ubuntu runner; it requires no provider key or repository-write permission. It isolates Spack configuration in the runner workspace, pins official Spack and package-registry commits, adds the recipe to that checkout and invokes native install/test/uninstall. No production service is deployed. This is a test harness, not a separately registered Spack repository. Once the official recipe merges, users can use their normal current Spack registry to install it; this README does not claim that happened.
+
+## npm12 compatibility maintenance in progress
+
+The initial recipe SHA57e8de47 and run47039153043 above remain historical evidence with npm10.9.9. npm12.2.2 no longer reads npm-shrinkwrap.json by that name, so the current candidate also copies its original immutable bytes to package-lock.json and verifies equality after ci; no dependency lock is regenerated. An explicit npm10.9.9/npm12.2.2 external-runtime matrix is being run before updating the existing official PR. Do not infer completion of that new matrix from the historical run. The same one-package PR8102 remains pending.
