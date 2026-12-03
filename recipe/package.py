@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
 import json
-import os
 import shlex
 
 from spack_repo.builtin.build_systems.generic import Package
@@ -47,10 +46,20 @@ class SocialmediascraperMcp(Package):
     ]
 
     def install(self, spec, prefix):
-        metadata = join_path(self.stage.source_path, "spack-resources", "upstream", "examples", "homebrew")
+        metadata = join_path(
+            self.stage.source_path, "spack-resources", "upstream", "examples", "homebrew"
+        )
         app = join_path(prefix.libexec, "socialmediascraper-mcp")
         mkdirp(app)
-        for filename in ("package.json", "README.md", "LICENSE", "PROVENANCE.json", "PRIVACY.md", "PUBLICATION_STATUS.md", "SECURITY.md"):
+        for filename in (
+            "package.json",
+            "README.md",
+            "LICENSE",
+            "PROVENANCE.json",
+            "PRIVACY.md",
+            "PUBLICATION_STATUS.md",
+            "SECURITY.md",
+        ):
             install(filename, join_path(app, filename))
         install_tree("src", join_path(app, "src"))
         install_tree("catalog", join_path(app, "catalog"))
@@ -76,12 +85,20 @@ class SocialmediascraperMcp(Package):
                 with open(join_path(app, directory, "package.json"), encoding="utf-8") as stream:
                     installed = json.load(stream)
                 if installed["version"] != info["version"]:
-                    raise InstallError("Installed dependency differs from immutable lock: " + directory)
+                    raise InstallError(
+                        "Installed dependency differs from immutable lock: " + directory
+                    )
 
         mkdirp(prefix.bin)
         command = join_path(prefix.bin, "socialmediascraper-mcp")
         with open(command, "w", encoding="utf-8") as stream:
-            stream.write("#!/bin/sh\nexec " + shlex.quote(str(spec["node-js"].prefix.bin.node)) + " " + shlex.quote(join_path(app, "src", "cli.js")) + ' "$@"\n')
+            stream.write(
+                "#!/bin/sh\nexec "
+                + shlex.quote(str(spec["node-js"].prefix.bin.node))
+                + " "
+                + shlex.quote(join_path(app, "src", "cli.js"))
+                + ' "$@"\n'
+            )
         set_executable(command)
         tests = join_path(prefix.share, "socialmediascraper-mcp")
         mkdirp(tests)
@@ -90,4 +107,7 @@ class SocialmediascraperMcp(Package):
     def test_mcp_stdio(self):
         """Verify local catalog, preview and disabled execution without provider calls."""
         node = Executable(str(self.spec["node-js"].prefix.bin.node))
-        node(join_path(self.prefix.share, "socialmediascraper-mcp", "smoke.cjs"), join_path(self.prefix.bin, "socialmediascraper-mcp"))
+        node(
+            join_path(self.prefix.share, "socialmediascraper-mcp", "smoke.cjs"),
+            join_path(self.prefix.bin, "socialmediascraper-mcp"),
+        )
